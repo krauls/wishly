@@ -150,10 +150,23 @@ footer:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-
 @media(max-width:650px){
  footer{margin-left:0;min-height:300px;padding:28px 18px 22px;background-position:57% center;background-image:linear-gradient(0deg,rgba(8,6,10,.82),rgba(8,6,10,.08) 78%),url("assets/lelouch-cc.webp")}
 }
+
+/* Optional Imperial Mode: a more theatrical crimson Code Geass-inspired atmosphere */
+.imperial-toggle{font-family:'Cinzel',Georgia,serif;font-size:10px;letter-spacing:1px;padding:10px 13px;border-color:#713044;color:#c58b9b;background:linear-gradient(135deg,#211019,#100c12)}
+.imperial-toggle[aria-pressed="true"]{color:#fff0f2;border-color:#c14a68;background:linear-gradient(120deg,#741b37,#32101f);box-shadow:0 0 22px #a72c494d,inset 0 0 14px #f4a0b21c}
+html[data-mode="imperial"] body{background:radial-gradient(ellipse at 75% 16%,#38543b55,transparent 34%),radial-gradient(ellipse at 88% 62%,#a51d3c3b,transparent 40%),#08060a}
+html[data-mode="imperial"] .wishly-sidebar{background:linear-gradient(180deg,#10090ff7,#0b080df7);border-right-color:#9c405c88}
+html[data-mode="imperial"] .intro{border-color:#a3455e;background-image:linear-gradient(90deg,#09070df5 0%,#110911df 36%,#140b14a8 62%,#120910a8 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 440'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M520 450C410 300 550 260 500 140S590 20 740-30M570 460C700 300 560 250 650 140S790 40 900 10M490 430C330 280 420 180 360 70S400-20 470-30' stroke='%234b7651' stroke-width='15' opacity='.72'/%3E%3Cpath d='M600 440C470 330 520 260 440 210S390 130 410 80M720 450C850 340 760 260 840 190' stroke='%23a52c4b' stroke-width='9' opacity='.85'/%3E%3Cpath d='M680 140c-50-45-100-15-92 35 6 36 42 61 85 85 40-30 74-65 68-100-8-45-42-55-61-20Z' stroke='%23c44b69' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E")}
+html[data-mode="imperial"] .wish-card,html[data-mode="imperial"] .list-chip{border-color:#704050}
+html[data-mode="imperial"] .wish-card:hover{border-color:#c24a69;box-shadow:0 0 30px #a72c4933,0 26px 55px #000b}
+html[data-mode="imperial"] .intro h1 em{color:#d34a68}
+html[data-mode="imperial"] .sidebar-seal{box-shadow:0 0 25px #a72c4944}
+html[data-mode="imperial"] footer{border-top-color:#a3455e;box-shadow:0 -16px 55px #a72c4912}
+@media(max-width:650px){.imperial-toggle{font-size:9px;padding:8px 9px}}
 </style>
 </head>
 <body>
-<header class="topbar"><button class="logo" id="homeLogo" type="button" aria-label="Перейти к моим желаниям">wish<span>ly.</span></button><div class="top-actions"><button class="icon-btn" id="themeBtn" aria-label="Сменить тему">◐</button><button class="ghost hidden" id="logoutBtn">Выйти</button></div></header>
+<header class="topbar"><button class="logo" id="homeLogo" type="button" aria-label="Перейти к моим желаниям">wish<span>ly.</span></button><div class="top-actions"><button class="icon-btn" id="themeBtn" aria-label="Сменить тему">◐</button><button class="ghost imperial-toggle" id="imperialBtn" type="button" aria-pressed="false">♛ Imperial Mode</button><button class="ghost hidden" id="logoutBtn">Выйти</button></div></header>
 <main id="authView" class="auth-wrap"><div class="auth-card"><div class="eyebrow">Личное пространство</div><h1 id="authHeading">Войти в Wishly</h1><p class="hint" id="authDescription">Сохраняй желания и возвращайся к ним в любой момент.</p><form id="authForm"><div class="field"><label for="email">Электронная почта</label><input id="email" type="email" required autocomplete="email" placeholder="you@example.com"></div><div class="field"><label for="password">Пароль</label><input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Не менее 6 символов"></div><button class="primary" id="authSubmit">Войти</button></form><div class="auth-links"><button class="text-btn" id="switchAuth" type="button">Создать аккаунт</button><button class="text-btn" id="forgotBtn" type="button">Забыли пароль?</button></div><div id="authNotice" class="notice hidden"></div><section id="recoveryBox" class="hidden"><div class="field"><label for="recoveryEmail">Почта для восстановления</label><input id="recoveryEmail" type="email" placeholder="you@example.com"></div><button class="primary" id="sendRecovery" type="button">Отправить ссылку</button></section><section id="newPasswordBox" class="hidden"><div class="field"><label for="newPassword">Новый пароль</label><input id="newPassword" type="password" minlength="6" placeholder="Не менее 6 символов"></div><button class="primary" id="savePassword" type="button">Сохранить пароль</button></section></div></main>
 <main id="appView" class="shell hidden">
 <aside class="wishly-sidebar" aria-label="Основная навигация">
@@ -212,6 +225,12 @@ $('forgotBtn').addEventListener('click',()=>{$('recoveryBox').classList.toggle('
 $('sendRecovery').addEventListener('click',async()=>{const email=$('recoveryEmail').value.trim()||$('email').value.trim();if(!email){showNotice('Введи адрес электронной почты.');return}const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin});if(error)showNotice(error.message);else showNotice('Если аккаунт существует, письмо со ссылкой уже отправлено.')});
 $('savePassword').addEventListener('click',async()=>{const password=$('newPassword').value;if(password.length<6){showNotice('Пароль должен содержать не менее 6 символов.');return}const {error}=await db.auth.updateUser({password});if(error)showNotice(error.message);else{showNotice('Пароль обновлён. Теперь можно войти.');$('newPasswordBox').classList.add('hidden')}});
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();session=null;user=null;showAuth()});
+
+const imperialBtn=$('imperialBtn');
+document.documentElement.dataset.mode=localStorage.getItem('wishly-mode')||'classic';
+function syncImperialButton(){if(!imperialBtn)return;const active=document.documentElement.dataset.mode==='imperial';imperialBtn.setAttribute('aria-pressed',String(active));imperialBtn.textContent=active?'♛ Imperial Mode: ON':'♛ Imperial Mode'}
+syncImperialButton();
+imperialBtn?.addEventListener('click',()=>{const next=document.documentElement.dataset.mode==='imperial'?'classic':'imperial';document.documentElement.dataset.mode=next;localStorage.setItem('wishly-mode',next);syncImperialButton()});
 $('themeBtn').addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;localStorage.setItem('wishly-theme',next)});
 document.documentElement.dataset.theme=localStorage.getItem('wishly-theme')||'dark';
 db.auth.onAuthStateChange((event,nextSession)=>{if(event==='PASSWORD_RECOVERY'){$('recoveryBox').classList.add('hidden');$('newPasswordBox').classList.remove('hidden');showAuth()}else if(nextSession&&event==='SIGNED_IN'){session=nextSession;user=nextSession.user;showApp();Promise.resolve().then(()=>loadData())}else if(!nextSession&&event==='SIGNED_OUT'){session=null;user=null;showAuth()}});
