@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#faf9f6">
+  <title>Wishly — твои желания</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #faf9f6;
+      color: #242421;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    header {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 7%;
+      border-bottom: 1px solid #eae8e2;
+      background: #fff;
+    }
+    .logo { font-family: Georgia,serif; font-size: 30px; letter-spacing: -2px; }
+    .avatar { border: 1px solid #ddd; border-radius: 50%; padding: 10px 14px; }
+    main { max-width: 1050px; margin: auto; padding: 55px 24px; }
+    .eyebrow { color: #99958c; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; }
+    h1 { font-family: Georgia,serif; font-size: clamp(36px,6vw,58px); font-weight: 400; margin: 15px 0; }
+    .sub { color: #858178; }
+    .toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:42px 0 22px; flex-wrap:wrap; }
+    button {
+      background:#282823; color:white; border:0; border-radius:4px;
+      padding:13px 20px; cursor:pointer; font-size:13px;
+    }
+    button:hover { opacity:.8; }
+    .secondary { background:white; color:#282823; border:1px solid #e5e2dc; }
+    .collections { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:30px; }
+    .collection { background:white; border:1px solid #e8e5de; padding:14px 18px; cursor:pointer; border-radius:5px; }
+    .collection.active { border-color:#333; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:18px; }
+    .card { background:white; border:1px solid #ece9e3; border-radius:5px; overflow:hidden; }
+    .picture { height:180px; background:#efede7; display:flex; align-items:center; justify-content:center; font-size:48px; }
+    .details { padding:17px; }
+    .category { font-size:10px; color:#999; text-transform:uppercase; letter-spacing:1px; }
+    .details h3 { font-family:Georgia,serif; font-weight:400; font-size:21px; margin:9px 0; }
+    .price { margin:12px 0; }
+    .status { font-size:11px; color:#777; }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:15px; }
+    .actions button { padding:9px 12px; font-size:11px; }
+    .modal { display:none; position:fixed; inset:0; background:#0007; align-items:center; justify-content:center; padding:15px; }
+    .modal.open { display:flex; }
+    .dialog { background:white; padding:28px; width:100%; max-width:420px; border-radius:6px; }
+    .dialog h2 { font-family:Georgia,serif; font-weight:400; }
+    input, select { width:100%; padding:13px; margin:7px 0; border:1px solid #e5e2dc; border-radius:4px; background:white; font-size:14px; }
+    .dialog button { margin-top:12px; }
+    footer { text-align:center; color:#aaa; font-size:12px; padding:45px 10px; }
+    @media(max-width:600px) {
+      header { padding:0 20px; }
+      main { padding:38px 18px; }
+      .picture { height:145px; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="logo">wishly.</div>
+  <div class="avatar">А</div>
+</header>
+<main>
+  <div class="eyebrow">Твоё пространство желаний</div>
+  <h1>Всё, о чём<br>ты мечтаешь.</h1>
+  <p class="sub">Собирай любимые вещи в одном красивом месте.</p>
+  <div class="toolbar">
+    <div><h2 style="font-family:Georgia;font-weight:400;margin:0">Мои коллекции</h2><p class="sub" style="font-size:12px">Твои маленькие мечты</p></div>
+    <button onclick="openModal('listModal')">+ Новый список</button>
+  </div>
+  <div class="collections" id="collections"></div>
+  <div class="toolbar">
+    <h2 id="listTitle" style="font-family:Georgia;font-weight:400">Мои желания</h2>
+    <button onclick="openModal('wishModal')">+ Добавить желание</button>
+  </div>
+  <div class="grid" id="wishes"></div>
+</main>
+<footer>W I S H L Y · Все желания в одном месте</footer>
+
+<div class="modal" id="wishModal">
+  <div class="dialog">
+    <h2>Новое желание</h2>
+    <input id="wishName" placeholder="Название желания">
+    <input id="wishPrice" placeholder="Цена, например 120 €">
+    <input id="wishLink" placeholder="Ссылка на товар">
+    <input id="wishImage" placeholder="Ссылка на фотографию (необязательно)">
+    <select id="wishCategory">
+      <option>Красота</option><option>Одежда</option><option>Техника</option>
+      <option>Дом</option><option>Путешествия</option><option>Другое</option>
+    </select>
+    <button onclick="addWish()">Сохранить желание</button>
+    <button class="secondary" onclick="closeModal('wishModal')">Отмена</button>
+  </div>
+</div>
+
+<div class="modal" id="listModal">
+  <div class="dialog">
+    <h2>Новая коллекция</h2>
+    <input id="listName" placeholder="Название списка">
+    <button onclick="addList()">Создать список</button>
+    <button class="secondary" onclick="closeModal('listModal')">Отмена</button>
+  </div>
+</div>
+
+<script>
+  let lists = JSON.parse(localStorage.getItem('wishlyLists') || 'null') || [
+    {id:1,name:'Мои желания',items:[
+      {name:'Любимый парфюм',price:'120 €',category:'Красота',icon:'✳',reserved:false},
+      {name:'Новая сумка',price:'180 €',category:'Одежда',icon:'♡',reserved:false},
+      {name:'Наушники',price:'250 €',category:'Техника',icon:'◉',reserved:false}
+    ]}
+  ];
+  let active = lists[0].id;
+
+  function save() {
+    localStorage.setItem('wishlyLists',JSON.stringify(lists));
+    render();
+  }
+  function render() {
+    document.getElementById('collections').innerHTML=lists.map(l=>
+      `<div class="collection ${l.id===active?'active':''}" onclick="selectList(${l.id})">♡ ${escapeHtml(l.name)} · ${l.items.length}</div>`
+    ).join('');
+    const list=lists.find(l=>l.id===active);
+    document.getElementById('listTitle').textContent=list.name;
+    document.getElementById('wishes').innerHTML=list.items.map((w,i)=>`
+      <div class="card">
+        <div class="picture">${w.image?`<img src="${escapeHtml(w.image)}" style="width:100%;height:100%;object-fit:cover" onerror="this.remove()">`:w.icon||'♡'}</div>
+        <div class="details">
+          <div class="category">${escapeHtml(w.category)}</div>
+          <h3>${escapeHtml(w.name)}</h3>
+          <div class="price">${escapeHtml(w.price||'Цена не указана')}</div>
+          <div class="status">${w.reserved?'Забронировано':'Свободно'}</div>
+          <div class="actions">
+            <button class="secondary" onclick="reserve(${i})">${w.reserved?'Отменить бронь':'Забронировать'}</button>
+            ${w.link?`<button onclick="window.open('${escapeHtml(w.link)}','_blank','noopener')">К товару ↗</button>`:''}
+            <button class="secondary" onclick="removeWish(${i})">Удалить</button>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+  function escapeHtml(s) {
+    return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function selectList(id) { active=id; render(); }
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  function addWish() {
+    const name=document.getElementById('wishName').value.trim();
+    if(!name) return alert('Напиши название желания');
+    lists.find(l=>l.id===active).items.push({
+      name,price:document.getElementById('wishPrice').value,
+      link:document.getElementById('wishLink').value,
+      image:document.getElementById('wishImage').value,
+      category:document.getElementById('wishCategory').value,
+      icon:'♡',reserved:false
+    });
+    ['wishName','wishPrice','wishLink','wishImage'].forEach(id=>document.getElementById(id).value='');
+    closeModal('wishModal'); save();
+  }
+  function addList() {
+    const name=document.getElementById('listName').value.trim();
+    if(!name) return;
+    const id=Date.now(); lists.push({id,name,items:[]}); active=id;
+    document.getElementById('listName').value='';
+    closeModal('listModal'); save();
+  }
+  function reserve(i) {
+    const w=lists.find(l=>l.id===active).items[i]; w.reserved=!w.reserved; save();
+  }
+  function removeWish(i) {
+    if(confirm('Удалить это желание?')) {lists.find(l=>l.id===active).items.splice(i,1);save();}
+  }
+  render();
+</script>
+</body>
+</html>
