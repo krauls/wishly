@@ -4,7 +4,45 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#100d18">
 <title>Wishly — список желаний</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+window.wishlySupabaseReady = new Promise((resolve, reject) => {
+  const sources = [
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+    'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'
+  ];
+  let index = 0;
+  const tryNext = () => {
+    if (window.supabase?.createClient) return resolve(window.supabase);
+    if (index >= sources.length) return reject(new Error('Не удалось загрузить библиотеку подключения. Возможно, сеть блокирует внешние CDN.'));
+    const src = sources[index++];
+    const script = document.createElement('script');
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      script.remove();
+      tryNext();
+    }, 9000);
+    script.src = src;
+    script.async = true;
+    script.onload = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (window.supabase?.createClient) resolve(window.supabase);
+      else tryNext();
+    };
+    script.onerror = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      tryNext();
+    };
+    document.head.appendChild(script);
+  };
+  tryNext();
+});
+</script>
 <style>
 :root{--bg:#f6f5f0;--surface:#fff;--ink:#25251f;--muted:#858579;--line:#e8e6dd;--accent:#596b54;--accent-soft:#e9eee5;--shadow:0 18px 50px #24251f0c}
 [data-theme=dark]{--bg:#171914;--surface:#22251f;--ink:#f3f1e9;--muted:#a5a696;--line:#393d34;--accent:#b4c5a9;--accent-soft:#303a2c;--shadow:0 18px 50px #0003;color-scheme:dark}
@@ -209,7 +247,7 @@ html[data-mode="imperial"] footer{border-top-color:#a3455e;box-shadow:0 -16px 55
 <script>
 const SUPABASE_URL = 'https://kgapemqceletkeqpumho.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_SI_e7VT34pUiQ0msmyvHSQ_-Xkysxqa';
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let db = null;
 let session=null,user=null,lists=[],activeList=null,editingWish=null,toastTimer=null,statusFilter='all',favoritesOnly=false;
 const $=id=>document.getElementById(id);
 function toast(message){$('toast').textContent=message;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),3200)}
@@ -286,8 +324,27 @@ syncImperialButton();
 imperialBtn?.addEventListener('click',()=>{const next=document.documentElement.dataset.mode==='imperial'?'classic':'imperial';document.documentElement.dataset.mode=next;localStorage.setItem('wishly-mode',next);syncImperialButton()});
 $('themeBtn').addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;localStorage.setItem('wishly-theme',next)});
 document.documentElement.dataset.theme=localStorage.getItem('wishly-theme')||'dark';
-db.auth.onAuthStateChange((event,nextSession)=>{if(event==='PASSWORD_RECOVERY'){$('recoveryBox').classList.add('hidden');$('newPasswordBox').classList.remove('hidden');showAuth()}else if(nextSession&&event==='SIGNED_IN'){session=nextSession;user=nextSession.user;showApp();Promise.resolve().then(()=>loadData())}else if(!nextSession&&event==='SIGNED_OUT'){session=null;user=null;showAuth()}});
-(async()=>{if(await renderSharedWishlist())return;const {data}=await db.auth.getSession();if(data.session){session=data.session;user=session.user;showApp();await loadData()}else showAuth()})();
+async function startWishly(){
+  try {
+    const supabaseLib = await window.wishlySupabaseReady;
+    db = supabaseLib.createClient(SUPABASE_URL, SUPABASE_KEY);
+  } catch (error) {
+    showAuth();
+    showNotice('Не удалось подключиться к сервису запуска Wishly. Проверь интернет-соединение или попробуй открыть сайт через другую сеть. Подробности: '+error.message);
+    return;
+  }
+  db.auth.onAuthStateChange((event,nextSession)=>{if(event==='PASSWORD_RECOVERY'){$('recoveryBox').classList.add('hidden');$('newPasswordBox').classList.remove('hidden');showAuth()}else if(nextSession&&event==='SIGNED_IN'){session=nextSession;user=nextSession.user;showApp();Promise.resolve().then(()=>loadData())}else if(!nextSession&&event==='SIGNED_OUT'){session=null;user=null;showAuth()}});
+  try {
+    if(await renderSharedWishlist())return;
+    const {data,error}=await db.auth.getSession();
+    if(error)throw error;
+    if(data.session){session=data.session;user=session.user;showApp();await loadData()}else showAuth();
+  } catch(error) {
+    showAuth();
+    showNotice('Не удалось связаться с сервером Wishly. Проверь соединение и обнови страницу. Подробности: '+(error.message||'ошибка сети'));
+  }
+}
+startWishly();
 </script>
 </body>
 </html>
