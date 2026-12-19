@@ -46,14 +46,24 @@ for all to authenticated using (
 );
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('wish-images', 'wish-images', true, 5242880, array['image/jpeg','image/png','image/webp','image/gif'])
-on conflict (id) do update set public = true, file_size_limit = 5242880, allowed_mime_types = excluded.allowed_mime_types;
+values ('wish-images', 'wish-images', false, 5242880, array['image/jpeg','image/png','image/webp','image/gif'])
+on conflict (id) do update
+set public = false,
+    file_size_limit = 5242880,
+    allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "Users upload their wish images" on storage.objects;
 create policy "Users upload their wish images" on storage.objects
 for insert to authenticated with check (
   bucket_id = 'wish-images' and (storage.foldername(name))[1] = auth.uid()::text
 );
+
+drop policy if exists "Users read their wish images" on storage.objects;
+create policy "Users read their wish images" on storage.objects
+for select to authenticated using (
+  bucket_id = 'wish-images' and (storage.foldername(name))[1] = auth.uid()::text
+);
+
 drop policy if exists "Users update their wish images" on storage.objects;
 create policy "Users update their wish images" on storage.objects
 for update to authenticated using (
@@ -61,11 +71,11 @@ for update to authenticated using (
 ) with check (
   bucket_id = 'wish-images' and (storage.foldername(name))[1] = auth.uid()::text
 );
+
 drop policy if exists "Users delete their wish images" on storage.objects;
 create policy "Users delete their wish images" on storage.objects
 for delete to authenticated using (
   bucket_id = 'wish-images' and (storage.foldername(name))[1] = auth.uid()::text
 );
+
 drop policy if exists "Wish images are public" on storage.objects;
-create policy "Wish images are public" on storage.objects
-for select to public using (bucket_id = 'wish-images');
