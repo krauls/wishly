@@ -1,184 +1,46 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#faf9f6">
-  <title>Wishly — твои желания</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: #faf9f6;
-      color: #242421;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-    header {
-      height: 76px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 7%;
-      border-bottom: 1px solid #eae8e2;
-      background: #fff;
-    }
-    .logo { font-family: Georgia,serif; font-size: 30px; letter-spacing: -2px; }
-    .avatar { border: 1px solid #ddd; border-radius: 50%; padding: 10px 14px; }
-    main { max-width: 1050px; margin: auto; padding: 55px 24px; }
-    .eyebrow { color: #99958c; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; }
-    h1 { font-family: Georgia,serif; font-size: clamp(36px,6vw,58px); font-weight: 400; margin: 15px 0; }
-    .sub { color: #858178; }
-    .toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:42px 0 22px; flex-wrap:wrap; }
-    button {
-      background:#282823; color:white; border:0; border-radius:4px;
-      padding:13px 20px; cursor:pointer; font-size:13px;
-    }
-    button:hover { opacity:.8; }
-    .secondary { background:white; color:#282823; border:1px solid #e5e2dc; }
-    .collections { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:30px; }
-    .collection { background:white; border:1px solid #e8e5de; padding:14px 18px; cursor:pointer; border-radius:5px; }
-    .collection.active { border-color:#333; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:18px; }
-    .card { background:white; border:1px solid #ece9e3; border-radius:5px; overflow:hidden; }
-    .picture { height:180px; background:#efede7; display:flex; align-items:center; justify-content:center; font-size:48px; }
-    .details { padding:17px; }
-    .category { font-size:10px; color:#999; text-transform:uppercase; letter-spacing:1px; }
-    .details h3 { font-family:Georgia,serif; font-weight:400; font-size:21px; margin:9px 0; }
-    .price { margin:12px 0; }
-    .status { font-size:11px; color:#777; }
-    .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:15px; }
-    .actions button { padding:9px 12px; font-size:11px; }
-    .modal { display:none; position:fixed; inset:0; background:#0007; align-items:center; justify-content:center; padding:15px; }
-    .modal.open { display:flex; }
-    .dialog { background:white; padding:28px; width:100%; max-width:420px; border-radius:6px; }
-    .dialog h2 { font-family:Georgia,serif; font-weight:400; }
-    input, select { width:100%; padding:13px; margin:7px 0; border:1px solid #e5e2dc; border-radius:4px; background:white; font-size:14px; }
-    .dialog button { margin-top:12px; }
-    footer { text-align:center; color:#aaa; font-size:12px; padding:45px 10px; }
-    @media(max-width:600px) {
-      header { padding:0 20px; }
-      main { padding:38px 18px; }
-      .picture { height:145px; }
-    }
-  </style>
-</head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f5f0"><title>Wishly — пространство желаний</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:light;--bg:#f7f5f0;--paper:#fffefa;--ink:#25251f;--muted:#858477;--line:#e9e6dd;--accent:#596b54;--accent2:#e8ede4;--shadow:0 18px 55px #302c1c0d}
+[data-theme=dark]{color-scheme:dark;--bg:#171914;--paper:#20231d;--ink:#f2f0e8;--muted:#a6a696;--line:#35392f;--accent:#a9bd9e;--accent2:#303a2c;--shadow:0 18px 55px #0004}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;transition:background .2s,color .2s}button,input,textarea,select{font:inherit}button{cursor:pointer}.top{height:78px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,24px);background:var(--paper)}.brand{font:34px Georgia,serif;letter-spacing:-2px}.brand i{color:var(--accent);font-style:normal}.top-actions{display:flex;gap:10px;align-items:center}.icon-btn,.ghost{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:10px 15px}.primary{background:var(--accent);color:white;border:1px solid var(--accent);border-radius:999px;padding:12px 19px}.primary:hover{filter:brightness(1.08)}.shell{max-width:1180px;margin:auto;padding:55px 28px 80px}.intro{display:flex;justify-content:space-between;align-items:end;gap:30px}.eyebrow{text-transform:uppercase;letter-spacing:2.5px;font-size:10px;color:var(--muted)}h1,h2,h3,p{margin-top:0}h1{font:clamp(42px,6vw,68px)/1.02 Georgia,serif;letter-spacing:-2px;margin:15px 0}.lead{color:var(--muted);max-width:480px}.intro-mark{font:90px Georgia,serif;color:var(--accent);opacity:.65;padding-right:25px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:52px 0 18px}.toolbar h2{font:29px Georgia,serif;margin:0}.hint{color:var(--muted);font-size:13px;margin:5px 0 0}.lists{display:flex;gap:10px;flex-wrap:wrap}.list-pill{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:11px 16px;border-radius:999px}.list-pill.active{background:var(--accent2);border-color:var(--accent);color:var(--ink)}.summary{display:flex;gap:20px;align-items:center;color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.card{background:var(--paper);border:1px solid var(--line);border-radius:9px;overflow:hidden;box-shadow:var(--shadow)}.photo{height:245px;background:var(--accent2);position:relative;display:grid;place-items:center;color:var(--accent);font:62px Georgia,serif}.photo img{width:100%;height:100%;object-fit:cover}.priority{position:absolute;top:14px;left:14px;background:var(--paper);border-radius:99px;padding:6px 10px;font-size:10px;text-transform:uppercase;letter-spacing:1px}.body{padding:19px}.category{font-size:10px;text-transform:uppercase;letter-spacing:1.6px;color:var(--muted)}.body h3{font:25px Georgia,serif;margin:7px 0}.description{font-size:13px;color:var(--muted);min-height:20px}.price{font-size:15px;margin:14px 0;font-weight:600}.card-actions{display:flex;gap:8px;flex-wrap:wrap}.small{padding:8px 12px;font-size:12px}.empty{grid-column:1/-1;text-align:center;padding:65px 20px;border:1px dashed var(--line);border-radius:9px;color:var(--muted)}.empty b{display:block;color:var(--ink);font:26px Georgia,serif;margin-bottom:8px}.modal{position:fixed;inset:0;background:#1119;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal.open{display:flex}.dialog{width:min(520px,100%);max-height:90vh;overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:28px;box-shadow:0 25px 90px #0003}.dialog h2{font:30px Georgia,serif;margin-bottom:5px}.dialog p{color:var(--muted);font-size:13px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin-top:12px}.field.full{grid-column:1/-1}.field label{display:block;font-size:11px;color:var(--muted);margin:0 0 5px 2px}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:12px;border-radius:7px;outline:none}.field textarea{min-height:78px;resize:vertical}.dialog-actions{display:flex;gap:9px;margin-top:20px}.notice{padding:13px 15px;border-radius:8px;background:var(--accent2);color:var(--ink);font-size:13px;margin:18px 0}.auth{max-width:420px;margin:8vh auto;padding:32px;background:var(--paper);border:1px solid var(--line);border-radius:12px}.auth input{width:100%;padding:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;margin:7px 0 13px}.auth .primary{width:100%}.hidden{display:none!important}.foot{text-align:center;color:var(--muted);font-size:11px;padding:30px}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:99px;z-index:9;font-size:13px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.intro-mark{font-size:65px}}@media(max-width:600px){.shell{padding:38px 17px}.grid{grid-template-columns:1fr}.photo{height:230px}.intro-mark{display:none}.top{padding:0 17px}.toolbar{align-items:flex-start;flex-direction:column}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.summary{flex-wrap:wrap}}
+</style></head>
 <body>
-<header>
-  <div class="logo">wishly.</div>
-  <div class="avatar">А</div>
-</header>
-<main>
-  <div class="eyebrow">Твоё пространство желаний</div>
-  <h1>Всё, о чём<br>ты мечтаешь.</h1>
-  <p class="sub">Собирай любимые вещи в одном красивом месте.</p>
-  <div class="toolbar">
-    <div><h2 style="font-family:Georgia;font-weight:400;margin:0">Мои коллекции</h2><p class="sub" style="font-size:12px">Твои маленькие мечты</p></div>
-    <button onclick="openModal('listModal')">+ Новый список</button>
-  </div>
-  <div class="collections" id="collections"></div>
-  <div class="toolbar">
-    <h2 id="listTitle" style="font-family:Georgia;font-weight:400">Мои желания</h2>
-    <button onclick="openModal('wishModal')">+ Добавить желание</button>
-  </div>
-  <div class="grid" id="wishes"></div>
-</main>
-<footer>W I S H L Y · Все желания в одном месте</footer>
-
-<div class="modal" id="wishModal">
-  <div class="dialog">
-    <h2>Новое желание</h2>
-    <input id="wishName" placeholder="Название желания">
-    <input id="wishPrice" placeholder="Цена, например 120 €">
-    <input id="wishLink" placeholder="Ссылка на товар">
-    <input id="wishImage" placeholder="Ссылка на фотографию (необязательно)">
-    <select id="wishCategory">
-      <option>Красота</option><option>Одежда</option><option>Техника</option>
-      <option>Дом</option><option>Путешествия</option><option>Другое</option>
-    </select>
-    <button onclick="addWish()">Сохранить желание</button>
-    <button class="secondary" onclick="closeModal('wishModal')">Отмена</button>
-  </div>
-</div>
-
-<div class="modal" id="listModal">
-  <div class="dialog">
-    <h2>Новая коллекция</h2>
-    <input id="listName" placeholder="Название списка">
-    <button onclick="addList()">Создать список</button>
-    <button class="secondary" onclick="closeModal('listModal')">Отмена</button>
-  </div>
-</div>
-
+<header class="top"><div class="brand">wishly<i>.</i></div><div class="top-actions"><button class="icon-btn" id="themeBtn" aria-label="Сменить тему">☾</button><button class="ghost hidden" id="logoutBtn">Выйти</button></div></header>
+<main id="authView" class="auth hidden"><div class="eyebrow">Рады видеть</div><h2 id="authTitle" style="font:34px Georgia,serif">Войти в Wishly</h2><p>Твои желания — в одном красивом месте.</p><form id="authForm"><label class="eyebrow">Электронная почта</label><input id="email" type="email" required autocomplete="email" placeholder="you@example.com"><label class="eyebrow">Пароль</label><input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Не менее 6 символов"><button class="primary" id="authSubmit">Войти</button></form><p style="margin-top:18px"><button class="ghost" id="authSwitch">Создать аккаунт</button></p><div id="authNotice" class="notice hidden"></div></main>
+<main id="appView" class="shell hidden"><section class="intro"><div><div class="eyebrow">Твоё пространство желаний</div><h1>Мечты любят<br>быть записанными.</h1><p class="lead">Собирай вещи, впечатления и маленькие радости в личные коллекции. А близкие смогут исполнить одно из желаний.</p></div><div class="intro-mark">♡</div></section>
+<div class="toolbar"><div><h2>Мои коллекции</h2><p class="hint">Разложи желания по настроению и поводам</p></div><button class="primary" id="newListBtn">＋ Новая коллекция</button></div><div class="lists" id="lists"></div>
+<div class="toolbar"><div><h2 id="listTitle">Мои желания</h2><p class="hint" id="listHint">Всё, что хочется сохранить</p></div><button class="primary" id="newWishBtn">＋ Добавить желание</button></div><div class="summary" id="summary"></div><section class="grid" id="wishes"></section></main>
+<footer class="foot">W I S H L Y · Сделано из маленьких мечтаний</footer>
+<div class="modal" id="listModal"><div class="dialog"><h2>Новая коллекция</h2><p>Создай отдельный список для своих идей.</p><div class="field"><label>Название</label><input id="listName" placeholder="Например, Для дома"></div><div class="dialog-actions"><button class="primary" id="saveList">Создать</button><button class="ghost" data-close>Отмена</button></div></div></div>
+<div class="modal" id="wishModal"><div class="dialog"><h2 id="wishModalTitle">Новое желание</h2><p>Добавь детали, чтобы ничего не забыть.</p><form id="wishForm"><div class="fields"><div class="field full"><label>Название *</label><input id="wishName" required maxlength="100" placeholder="Например, камера моментальной печати"></div><div class="field"><label>Цена</label><input id="wishPrice" type="number" min="0" step="0.01" placeholder="0.00"></div><div class="field"><label>Валюта</label><select id="wishCurrency"><option>€</option><option>₽</option><option>$</option><option>£</option></select></div><div class="field"><label>Категория</label><select id="wishCategory"><option>Техника</option><option>Одежда</option><option>Красота</option><option>Дом</option><option>Путешествия</option><option>Впечатления</option><option>Другое</option></select></div><div class="field"><label>Приоритет</label><select id="wishPriority"><option value="normal">Обычный</option><option value="high">Очень хочу</option><option value="low">Когда-нибудь</option></select></div><div class="field full"><label>Описание</label><textarea id="wishDescription" placeholder="Цвет, размер, почему хочется..."></textarea></div><div class="field full"><label>Ссылка на товар</label><input id="wishUrl" type="url" placeholder="https://..."></div><div class="field full"><label>Фотография</label><input id="wishImage" type="file" accept="image/*"></div></div><div class="dialog-actions"><button class="primary" type="submit">Сохранить желание</button><button class="ghost" type="button" data-close>Отмена</button></div></form></div></div>
 <script>
-  let lists = JSON.parse(localStorage.getItem('wishlyLists') || 'null') || [
-    {id:1,name:'Мои желания',items:[
-      {name:'Любимый парфюм',price:'120 €',category:'Красота',icon:'✳',reserved:false},
-      {name:'Новая сумка',price:'180 €',category:'Одежда',icon:'♡',reserved:false},
-      {name:'Наушники',price:'250 €',category:'Техника',icon:'◉',reserved:false}
-    ]}
-  ];
-  let active = lists[0].id;
-
-  function save() {
-    localStorage.setItem('wishlyLists',JSON.stringify(lists));
-    render();
-  }
-  function render() {
-    document.getElementById('collections').innerHTML=lists.map(l=>
-      `<div class="collection ${l.id===active?'active':''}" onclick="selectList(${l.id})">♡ ${escapeHtml(l.name)} · ${l.items.length}</div>`
-    ).join('');
-    const list=lists.find(l=>l.id===active);
-    document.getElementById('listTitle').textContent=list.name;
-    document.getElementById('wishes').innerHTML=list.items.map((w,i)=>`
-      <div class="card">
-        <div class="picture">${w.image?`<img src="${escapeHtml(w.image)}" style="width:100%;height:100%;object-fit:cover" onerror="this.remove()">`:w.icon||'♡'}</div>
-        <div class="details">
-          <div class="category">${escapeHtml(w.category)}</div>
-          <h3>${escapeHtml(w.name)}</h3>
-          <div class="price">${escapeHtml(w.price||'Цена не указана')}</div>
-          <div class="status">${w.reserved?'Забронировано':'Свободно'}</div>
-          <div class="actions">
-            <button class="secondary" onclick="reserve(${i})">${w.reserved?'Отменить бронь':'Забронировать'}</button>
-            ${w.link?`<button onclick="window.open('${escapeHtml(w.link)}','_blank','noopener')">К товару ↗</button>`:''}
-            <button class="secondary" onclick="removeWish(${i})">Удалить</button>
-          </div>
-        </div>
-      </div>`).join('');
-  }
-  function escapeHtml(s) {
-    return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  }
-  function selectList(id) { active=id; render(); }
-  function openModal(id) { document.getElementById(id).classList.add('open'); }
-  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-  function addWish() {
-    const name=document.getElementById('wishName').value.trim();
-    if(!name) return alert('Напиши название желания');
-    lists.find(l=>l.id===active).items.push({
-      name,price:document.getElementById('wishPrice').value,
-      link:document.getElementById('wishLink').value,
-      image:document.getElementById('wishImage').value,
-      category:document.getElementById('wishCategory').value,
-      icon:'♡',reserved:false
-    });
-    ['wishName','wishPrice','wishLink','wishImage'].forEach(id=>document.getElementById(id).value='');
-    closeModal('wishModal'); save();
-  }
-  function addList() {
-    const name=document.getElementById('listName').value.trim();
-    if(!name) return;
-    const id=Date.now(); lists.push({id,name,items:[]}); active=id;
-    document.getElementById('listName').value='';
-    closeModal('listModal'); save();
-  }
-  function reserve(i) {
-    const w=lists.find(l=>l.id===active).items[i]; w.reserved=!w.reserved; save();
-  }
-  function removeWish(i) {
-    if(confirm('Удалить это желание?')) {lists.find(l=>l.id===active).items.splice(i,1);save();}
-  }
-  render();
-</script>
-</body>
-</html>
+const SUPABASE_URL='YOUR_SUPABASE_URL';
+const SUPABASE_ANON_KEY='YOUR_SUPABASE_ANON_KEY';
+const configured=SUPABASE_URL.startsWith('https://')&&SUPABASE_ANON_KEY.length>30;
+const $=id=>document.getElementById(id);let db=null,user=null,lists=[],activeList=null,editing=null,signup=false;
+const theme=localStorage.getItem('wishly-theme')||'light';document.documentElement.dataset.theme=theme;$('themeBtn').textContent=theme==='dark'?'☀':'☾';
+$('themeBtn').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem('wishly-theme',t);$('themeBtn').textContent=t==='dark'?'☀':'☾'};
+function toast(s){const n=document.createElement('div');n.className='toast';n.textContent=s;document.body.append(n);setTimeout(()=>n.remove(),2800)}
+function modal(id,show=true){$(id).classList.toggle('open',show)}document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('open'));
+function safe(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showAuth(note=''){ $('appView').classList.add('hidden');$('authView').classList.remove('hidden');$('logoutBtn').classList.add('hidden');$('authNotice').textContent=note;$('authNotice').classList.toggle('hidden',!note)}
+function showApp(){ $('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('logoutBtn').classList.remove('hidden')}
+async function init(){if(!configured){showAuth('Чтобы включить аккаунты, синхронизацию и загрузку фото, добавь ключи Supabase в начало index.html и выполни supabase/schema.sql. Инструкция — в README.');return}db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data:{session}}=await db.auth.getSession();if(session){user=session.user;await load()}else showAuth();db.auth.onAuthStateChange(async(_e,s)=>{if(s){user=s.user;await load()}else{user=null;showAuth()}})}
+$('authSwitch').onclick=()=>{signup=!signup;$('authTitle').textContent=signup?'Создать аккаунт':'Войти в Wishly';$('authSubmit').textContent=signup?'Зарегистрироваться':'Войти';$('authSwitch').textContent=signup?'У меня уже есть аккаунт':'Создать аккаунт'};
+$('authForm').onsubmit=async e=>{e.preventDefault();if(!db)return;const email=$('email').value,password=$('password').value;$('authSubmit').disabled=true;try{const r=signup?await db.auth.signUp({email,password}):await db.auth.signInWithPassword({email,password});if(r.error)throw r.error;if(signup&&!r.data.session)showAuth('Проверь почту и подтверди регистрацию.');else toast('Добро пожаловать!')}catch(err){showAuth(err.message)}finally{$('authSubmit').disabled=false}};
+$('logoutBtn').onclick=()=>db?.auth.signOut();
+async function load(){showApp();const {data,error}=await db.from('wishlists').select('*,wishes(*)').order('created_at');if(error){toast(error.message);return}lists=data||[];if(!activeList||!lists.some(l=>l.id===activeList))activeList=lists[0]?.id||null;render()}
+function render(){const current=lists.find(l=>l.id===activeList);$('lists').innerHTML=lists.map(l=>'<button class="list-pill '+(l.id===activeList?'active':'')+'" data-list="'+l.id+'">♡ '+safe(l.name)+' · '+(l.wishes?.length||0)+'</button>').join('');document.querySelectorAll('[data-list]').forEach(b=>b.onclick=()=>{activeList=b.dataset.list;render()});$('listTitle').textContent=current?.name||'Мои желания';const wishes=current?.wishes||[];const total=wishes.reduce((s,w)=>s+Number(w.price||0),0);$('summary').innerHTML='<span>'+wishes.length+' желаний</span><span>Общая сумма: '+total.toFixed(2)+' €</span>';$('wishes').innerHTML=wishes.length?wishes.map(w=>'<article class="card"><div class="photo">'+(w.image_url?'<img src="'+safe(w.image_url)+'" alt="'+safe(w.name)+'">':'♡')+'<span class="priority">'+(w.priority==='high'?'Очень хочу':w.priority==='low'?'Когда-нибудь':'В списке')+'</span></div><div class="body"><div class="category">'+safe(w.category||'Другое')+'</div><h3>'+safe(w.name)+'</h3><div class="description">'+safe(w.description||'')+'</div><div class="price">'+(w.price?Number(w.price).toFixed(2)+' '+safe(w.currency||'€'):'Цена не указана')+'</div><div class="card-actions">'+(w.product_url?'<a class="ghost small" href="'+safe(w.product_url)+'" target="_blank" rel="noopener">К товару ↗</a>':'')+'<button class="ghost small" data-edit="'+w.id+'">Изменить</button><button class="ghost small" data-delete="'+w.id+'">Удалить</button></div></div></article>').join(''):'<div class="empty"><b>Здесь пока тихо и уютно.</b>Добавь первое желание — пусть мечты будут ближе.<br><br><button class="primary" onclick="modal(\'wishModal\')">＋ Добавить желание</button></div>';document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editWish(b.dataset.edit));document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteWish(b.dataset.delete))}
+$('newListBtn').onclick=()=>modal('listModal');$('saveList').onclick=async()=>{const name=$('listName').value.trim();if(!name)return;const {data,error}=await db.from('wishlists').insert({user_id:user.id,name}).select().single();if(error){toast(error.message);return}lists.push({...data,wishes:[]});activeList=data.id;$('listName').value='';modal('listModal',false);render()};
+$('newWishBtn').onclick=()=>{editing=null;$('wishForm').reset();$('wishModalTitle').textContent='Новое желание';modal('wishModal')};
+function editWish(id){const w=lists.flatMap(l=>l.wishes||[]).find(x=>x.id===id);if(!w)return;editing=w;$('wishName').value=w.name;$('wishPrice').value=w.price||'';$('wishCurrency').value=w.currency||'€';$('wishCategory').value=w.category||'Другое';$('wishPriority').value=w.priority||'normal';$('wishDescription').value=w.description||'';$('wishUrl').value=w.product_url||'';$('wishImage').value='';$('wishModalTitle').textContent='Изменить желание';modal('wishModal')}
+$('wishForm').onsubmit=async e=>{e.preventDefault();if(!activeList)return toast('Сначала создай коллекцию');const file=$('wishImage').files[0];let image_url=editing?.image_url||null;if(file){if(file.size>5*1024*1024)return toast('Фото должно быть меньше 5 МБ');const ext=file.name.split('.').pop().toLowerCase();const path=user.id+'/'+crypto.randomUUID()+'.'+ext;const up=await db.storage.from('wish-images').upload(path,file,{upsert:false});if(up.error)return toast(up.error.message);image_url=db.storage.from('wish-images').getPublicUrl(path).data.publicUrl}const payload={wishlist_id:activeList,user_id:user.id,name:$('wishName').value.trim(),price:$('wishPrice').value||null,currency:$('wishCurrency').value,category:$('wishCategory').value,priority:$('wishPriority').value,description:$('wishDescription').value,product_url:$('wishUrl').value||null,image_url};const result=editing?await db.from('wishes').update(payload).eq('id',editing.id):await db.from('wishes').insert(payload);if(result.error)return toast(result.error.message);modal('wishModal',false);await load();toast('Желание сохранено')};
+async function deleteWish(id){if(!confirm('Удалить желание?'))return;const {error}=await db.from('wishes').delete().eq('id',id);if(error)return toast(error.message);await load()}
+init();
+</script></body></html>
